@@ -59,7 +59,7 @@ class StripeApi
 		return $result;
 	}
 
-	public function create_payment_intent_session( string $customer_id, string $success_url, string $failed_url ): GenericResult
+	public function create_payment_intent_session( string $customer_id, string $success_url, string $failed_url, array $payment_method_types = [ 'card' ] ): GenericResult
 	{
 		$result = new GenericResult();
 
@@ -69,11 +69,12 @@ class StripeApi
 			$success_url   = $success_url . $url_join_char . 'session_id={CHECKOUT_SESSION_ID}';
 
 			$session = $this->client->checkout->sessions->create( [
-				                                                      'mode'        => 'setup',
-				                                                      'currency'    => 'usd',
-				                                                      'customer'    => $customer_id,
-				                                                      'success_url' => $success_url,
-				                                                      'cancel_url'  => $failed_url,
+				                                                      'mode'                 => 'setup',
+				                                                      'currency'             => 'usd',
+				                                                      'payment_method_types' => $payment_method_types,
+				                                                      'customer'             => $customer_id,
+				                                                      'success_url'          => $success_url,
+				                                                      'cancel_url'           => $failed_url,
 			                                                      ] );
 
 			$result->data = $session;
