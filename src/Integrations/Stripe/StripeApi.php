@@ -3,6 +3,7 @@
 namespace Cravens\Php\Integrations\Stripe;
 
 use Cravens\Php\Utilities\GenericResult;
+use Deprecated;
 use Exception;
 use Stripe\StripeClient;
 
@@ -59,6 +60,12 @@ class StripeApi
 		return $result;
 	}
 
+	public function create_checkout_setup_session( string $customer_id, string $success_url, string $failed_url, array $payment_method_types = [ 'card' ] ): GenericResult
+	{
+		return $this->create_payment_intent_session( $customer_id, $success_url, $failed_url, $payment_method_types );
+	}
+
+	#[Deprecated( 'Use create_checkout_setup_session() instead' )]
 	public function create_payment_intent_session( string $customer_id, string $success_url, string $failed_url, array $payment_method_types = [ 'card' ] ): GenericResult
 	{
 		$result = new GenericResult();
@@ -78,6 +85,28 @@ class StripeApi
 			                                                      ] );
 
 			$result->data = $session;
+		}
+		catch( Exception $e )
+		{
+			$result->is_error = true;
+			$result->error    = $e->getMessage();
+		}
+
+		return $result;
+	}
+
+	public function create_setup_intent( string $customer_id, array $payment_method_types = [ 'card' ] ): GenericResult
+	{
+		$result = new GenericResult();
+
+		try
+		{
+			$setupIntent = $this->client->setupIntents->create( [
+				                                                    'customer'             => $customer_id,
+				                                                    'payment_method_types' => $payment_method_types,
+			                                                    ] );
+
+			$result->data = $setupIntent;
 		}
 		catch( Exception $e )
 		{
@@ -130,6 +159,12 @@ class StripeApi
 		return $result;
 	}
 
+	public function charge_customer( int $amount_cents, string $currency, string $customer_id, string $description, string $payment_method_id, string $payment_method_type ): GenericResult
+	{
+		return $this->create_payment_intent( $amount_cents, $currency, $customer_id, $description, $payment_method_id, $payment_method_type );
+	}
+
+	#[Deprecated( 'Use charge_customer() instead' )]
 	public function create_payment_intent( int $amount_cents, string $currency, string $customer_id, string $description, string $payment_method_id, string $payment_method_type ): GenericResult
 	{
 		$result = new GenericResult();
