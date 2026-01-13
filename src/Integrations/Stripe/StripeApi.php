@@ -119,16 +119,73 @@ class StripeApi
 
 	public function get_payment_method_from_session( string $session_id ): GenericResult
 	{
+		$setup_intent_id = null;
+		try
+		{
+			$session = $this->client->checkout->sessions->retrieve( $session_id, [] );
+			if ( is_null( $session ) )
+			{
+				return GenericResult::error( 'Session not found' );
+			}
+
+			$setup_intent_id = $session->setup_intent;
+		}
+		catch( Exception $e )
+		{
+			return GenericResult::error( $e->getMessage() );
+		}
+
+		if ( is_null( $setup_intent_id ) )
+		{
+			return GenericResult::error( 'Setup intent not found' );
+		}
+
+		$result = $this->get_setup_intent( $setup_intent_id );
+		if ( $result->is_error )
+		{
+			return $result;
+		}
+		$setup_intent = $result->data;
+
+		$payment_method_id = $setup_intent->payment_method;
+		$result            = $this->get_payment_method( $payment_method_id );
+		if ( $result->is_error )
+		{
+			return $result;
+		}
+		$stripe_payment_method = $result->data;
+
+		$result->data = $stripe_payment_method;
+
+
+		return $result;
+	}
+
+	public function get_setup_intent( string $intent_id ): GenericResult
+	{
 		$result = new GenericResult();
 
 		try
 		{
-			$session = $this->client->checkout->sessions->retrieve( $session_id, [] );
+			$setup_intent = $this->client->setupIntents->retrieve( $intent_id, [] );
 
-			$setup_intent_id = $session->setup_intent;
-			$setup_intent    = $this->client->setupIntents->retrieve( $setup_intent_id, [] );
+			$result->data = $setup_intent;
+		}
+		catch( Exception $e )
+		{
+			$result->is_error = true;
+			$result->error    = $e->getMessage();
+		}
 
-			$payment_method_id     = $setup_intent->payment_method;
+		return $result;
+	}
+
+	public function get_payment_method( string $payment_method_id ): GenericResult
+	{
+		$result = new GenericResult();
+
+		try
+		{
 			$stripe_payment_method = $this->client->paymentMethods->retrieve( $payment_method_id, [] );
 
 			$result->data = $stripe_payment_method;
