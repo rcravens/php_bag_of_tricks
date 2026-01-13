@@ -140,7 +140,12 @@ class StripeApi
 			return GenericResult::error( 'Setup intent not found' );
 		}
 
-		$result = $this->get_setup_intent( $setup_intent_id );
+		return $this->get_payment_method_from_intent( $setup_intent_id );
+	}
+
+	public function get_payment_method_from_intent( string $payment_intent_id ): GenericResult
+	{
+		$result = $this->get_setup_intent( $payment_intent_id );
 		if ( $result->is_error )
 		{
 			return $result;
