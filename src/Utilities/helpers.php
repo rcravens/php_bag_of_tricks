@@ -6,7 +6,7 @@ use Cravens\Php\Utilities\Translate;
 
 if ( ! function_exists( '__x' ) )
 {
-	function __x( string $text = null )
+	function __x( ?string $text = null )
 	{
 		if ( is_null( $text ) )
 		{
