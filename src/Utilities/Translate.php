@@ -17,7 +17,7 @@ class Translate
 		$this->default_translations = $this->read_translations( $this->default_language );
 	}
 
-	public function translate( string $text = null ): string
+	public function translate( ?string $text = null ): ?string
 	{
 		if ( is_null( $text ) )
 		{

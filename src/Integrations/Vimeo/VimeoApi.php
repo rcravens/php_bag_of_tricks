@@ -70,7 +70,7 @@ class VimeoApi
 		}
 	}
 
-	public function upload_video( string $file_path, string $title, string $description = null, array $allowed_domains = [] ): GenericResult
+	public function upload_video( string $file_path, string $title, ?string $description = null, array $allowed_domains = [] ): GenericResult
 	{
 		$result = new GenericResult();
 		try

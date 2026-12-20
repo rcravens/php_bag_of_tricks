@@ -117,9 +117,19 @@ class CsvHelper
 		$local_filter_var = $this->filter_var;
 		if ( $local_filter_var == FILTER_VALIDATE_DOMAIN )
 		{
-			// FILTER_VALIDATE_DOMAIN does not work as expected.
-			//
-			return checkdnsrr( $str, 'A' );
+			// Validate domain syntax without requiring a live DNS lookup.
+			// DNS reachability belongs in an integration test, not this helper.
+			if ( filter_var( $str, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) === false )
+			{
+				return false;
+			}
+
+			$labels = explode( '.', $str );
+			$tld    = end( $labels );
+
+			return count( $labels ) > 1
+			       && ctype_alpha( $tld )
+			       && strlen( $tld ) <= 6;
 		}
 
 		if ( $local_filter_var == FILTER_VALIDATE_URL )

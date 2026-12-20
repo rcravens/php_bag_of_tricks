@@ -34,7 +34,7 @@ class GeoLocationHelper
 
 	private function get_lat_lng_google_api( $street1, $city, $state, $zip, $country ): ?\stdClass
 	{
-		$address = $street1 . ', ' . $city . ' ' . $state . ' ' . $country;
+		$address = $street1 . ', ' . $city . ' ' . $state . ' ' . $zip . ' ' . $country;
 
 		$key   = 'get_lat_lng_google_api|' . $address;
 		$value = self::cache_get_value( $key );
@@ -153,7 +153,7 @@ class GeoLocationHelper
 				$response = file_get_contents( $url );
 				$data     = json_decode( $response, true );
 
-				if ( ! is_null( $data ) && $data[ 'status' ] = 'OK' && count( $data[ 'routes' ] ) > 0 && count( $data[ 'routes' ][ 0 ][ 'legs' ] ) > 0 )
+				if ( ! is_null( $data ) && ( $data[ 'status' ] ?? null ) === 'OK' && count( $data[ 'routes' ] ?? [] ) > 0 && count( $data[ 'routes' ][ 0 ][ 'legs' ] ?? [] ) > 0 )
 				{
 					$value                         = new \stdClass();
 					$value->summary                = new \stdClass();

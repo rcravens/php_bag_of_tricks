@@ -16,7 +16,7 @@ abstract class AgentBase implements AgentInterface
 	private ?string $output_format;
 	private bool    $is_json;
 
-	public function __construct( string $role, string $background, string $goal, array $context, string $instructions = null, string $output_format = null, bool $is_json = false )
+	public function __construct( string $role, string $background, string $goal, array $context, ?string $instructions = null, ?string $output_format = null, bool $is_json = false )
 	{
 		$this->role          = $role;
 		$this->background    = $background;
